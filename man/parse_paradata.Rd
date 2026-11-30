@@ -10,7 +10,8 @@ parse_paradata(dt)
 \item{dt}{Data table or data frame}
 }
 \value{
-Data table of pradata with three new columns: \code{variable}, \code{value}, and \code{row}.
+Data table of paradata with new columns that expand \code{parameters}:
+\code{variable}, \code{value}, \code{row}. \code{gps_source}, and \code{gps_mode}.
 }
 \description{
 Transforms paradata into a more usable format by splitting the \code{parameters} into its constituent pieces: \code{variable}, \code{value}, and \code{row}

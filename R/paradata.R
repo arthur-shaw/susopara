@@ -82,7 +82,8 @@ read_paradata <- function(file) {
 #' 
 #' @param dt Data table or data frame
 #' 
-#' @return Data table of pradata with three new columns: `variable`, `value`, and `row`.
+#' @return Data table of paradata with new columns that expand `parameters`:
+#' `variable`, `value`, `row`. `gps_source`, and `gps_mode`.
 #' 
 #' @import data.table
 #' @importFrom lubridate ymd_hms
@@ -99,8 +100,50 @@ parse_paradata <- function(dt) {
         dt <- data.table::as.data.table(dt)
     }
 
-    # split "parameters" column into its constituent pieces: "variable", "value", "row"
-    dt <- dt[,c("variable", "value", "row") := data.table::tstrsplit(parameters, split = "||", fixed = TRUE)]
+    # split the `parameters` column into its constituent pieces, where field:
+    # values are separated by `||`
+    # names are those in the vector below
+
+    # step 0: specify the field names in their order
+    # these will be used below to name columns created by splitting `parameters`
+    # the columns need to be first created and then named because the number
+    # of columns will vary depending on the SuSo version used for export
+    # and the present of GPS questions
+    part_names <- c(
+        # core fields
+        "variable", "value", "row",
+        # GPS provider fields added in SuSo 26.09,
+        # present for GPS questions only
+        # and may be absent if files does not contain GPS
+        "gps_source", "gps_mode"
+    )
+
+    # step 1: split `parameters` by `||`
+    # setting `||` as a fixed literal delimiter rather than a regex pattern
+    # returning a list of column vectors
+    parts <- data.table::tstrsplit(
+        dt[["parameters"]],
+        split = "||",
+        fixed = TRUE
+    )
+
+    # step 2: count the number of parts split from `parameters`
+    # that is, the number of vectors in the list `parts`
+    # this may be the 3 core fields or 5 total fields
+    # depending on th paradata version and content
+    n_parts <- length(parts)
+
+    # step 3: inserting `parts` derived from `parameters` as new named, columns
+    # LHS: an expr yielding the the names of the fields present in `parameters`
+    # as the first N names from `part_names`
+    # RHS: value of the `parts` list of vectors split from `parameters`
+    dt[, (part_names[seq_len(n_parts)]) := parts]
+
+    # step 4: creating columns of NA values for any fields not present,
+    # thereby ensuring that returned data always have the same columns
+    for (col in setdiff(part_names, names(dt))) {
+        dt[, (col) := NA_character_]
+    }
 
     # correctly recognize 2nd part of param in AnswerRemoved events as row index
     # set row as value; set value as NA
