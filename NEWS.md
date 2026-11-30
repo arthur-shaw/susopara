@@ -1,3 +1,7 @@
+# susopara 0.0.0.9002
+
+- Parses GPS [source](https://docs.mysurvey.solutions/headquarters/export/paradata_file_format/#osource) and [mode](https://docs.mysurvey.solutions/headquarters/export/paradata_file_format/#omode) fields introduced in SuSo version 26.09, adding `gps_source` and `gps_mode` columns, whether or not GPS provider details are present in paradata.
+
 # susopara 0.0.0.9001
 
 - Add function to find paradata (`find_paradata()`)
